@@ -1,0 +1,33 @@
+rules:
+  - id: 1
+    description: Product exists in the product master
+    severity: critical
+    on_failure: silver_dq_exception (unknown_product)
+  - id: 2
+    description: Production order refers to a valid product
+    severity: critical
+    on_failure: silver_dq_exception
+  - id: 3
+    description: Machine belongs to an existing work center
+    severity: critical
+    on_failure: silver_dq_exception
+  - id: 4
+    description: Start time is not after end time
+    severity: critical
+    on_failure: silver_dq_exception
+  - id: 5
+    description: Produced quantity and scrap are not negative
+    severity: critical
+    on_failure: silver_dq_exception
+  - id: 6
+    description: MES event links to an ERP production order
+    severity: critical
+    on_failure: silver_dq_exception (orphan_event)
+  - id: 7
+    description: Duplicate MES events (same event_id)
+    severity: warning
+    on_failure: deduplicated, count logged per run
+  - id: 8
+    description: All timestamps are UTC after Silver
+    severity: critical
+    on_failure: run fails

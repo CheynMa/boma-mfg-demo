@@ -1,0 +1,10 @@
+{
+  "name": "boma-mfg",
+  "build": { "dockerfile": "Dockerfile" },
+  "customizations": {
+    "vscode": {
+      "extensions": ["GitHub.copilot-chat", "ms-python.python", "charliermarsh.ruff", "bierner.markdown-mermaid"],
+      "settings": { "chat.mcp.workspaceRootConfig.enabled": true }
+    }
+  }
+}

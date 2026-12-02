@@ -1,0 +1,10 @@
+line-length = 120
+target-version = "py313"
+builtins = ["spark", "notebookutils", "display"]
+extend-exclude = ["src/boma_mfg/scratch"]
+
+[lint]
+select = ["E", "F", "I"]
+
+[lint.per-file-ignores]
+"fabric/**/notebook-content.py" = ["E402"]

@@ -1,0 +1,4 @@
+as_of_date: 2026-05-31
+local_root: .local
+landing_path: data/seed
+timezone_source: Europe/Brussels

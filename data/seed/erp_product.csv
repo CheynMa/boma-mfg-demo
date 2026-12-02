@@ -1,0 +1,9 @@
+product_id,product_code,product_name,family
+P001,BW-250,Boterhamworst 250 g,boterhamworst
+P002,BW-500,Boterhamworst 500 g,boterhamworst
+P003,HE-200,Hesp 200 g,hesp
+P004,HE-400,Hesp 400 g,hesp
+P005,PA-150,Paté 150 g,pate
+P006,PA-300,Paté 300 g,pate
+P007,SA-100,Salami 100 g,salami
+P008,SA-250,Salami 250 g,salami

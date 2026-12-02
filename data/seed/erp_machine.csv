@@ -1,0 +1,7 @@
+machine_id,work_center_id,machine_name
+M-01,WC-COOK,Kookketel 1
+M-02,WC-COOK,Kookketel 2
+M-03,WC-SLICE,Snijmachine 1
+M-04,WC-SLICE,Snijmachine 2
+M-05,WC-PACK,Verpakkingslijn 1
+M-06,WC-PACK,Verpakkingslijn 2
