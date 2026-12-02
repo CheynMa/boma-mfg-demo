@@ -1,0 +1,28 @@
+/// The six machines of the plant (Silver table silver_machine)
+table Machine
+
+	column 'Machine ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: machine_id
+
+	column Machine
+		dataType: string
+		summarizeBy: none
+		sourceColumn: machine_name
+
+	column 'Work Center ID'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: work_center_id
+
+	partition Machine = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(ExportFolder & "\silver_machine.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"machine_id", type text}, {"work_center_id", type text}, {"machine_name", type text}}, "en-US")
+			in
+				Typed

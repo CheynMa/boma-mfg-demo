@@ -1,0 +1,63 @@
+/// Planned and produced quantity per week (Gold view vw_plan_vs_actual). Grain: one row per week, starting on Monday.
+table 'Plan vs Actual'
+
+	/// Number of production orders planned in the selected weeks
+	measure Orders = SUM('Plan vs Actual'[Order Count])
+		formatString: #,##0
+		displayFolder: Production
+
+	/// Planned quantity in units
+	measure 'Planned Qty' = SUM('Plan vs Actual'[Planned Quantity])
+		formatString: #,##0
+		displayFolder: Production
+
+	/// Good units reported by the MES
+	measure 'Actual Qty' = SUM('Plan vs Actual'[Actual Quantity])
+		formatString: #,##0
+		displayFolder: Production
+
+	/// Actual minus planned quantity; negative means behind plan
+	measure 'Qty Gap' = [Actual Qty] - [Planned Qty]
+		formatString: #,##0;-#,##0;0
+		displayFolder: Production
+
+	/// Actual quantity as a share of the planned quantity
+	measure 'Attainment %' = DIVIDE([Actual Qty], [Planned Qty])
+		formatString: 0.0%
+		displayFolder: Production
+
+	/// Monday of the production week; joins to the Date table
+	column 'Week Start'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: week_start
+
+	column 'Order Count'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		sourceColumn: orders
+
+	column 'Planned Quantity'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		sourceColumn: planned_qty
+
+	column 'Actual Quantity'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		sourceColumn: actual_qty
+
+	partition 'Plan vs Actual' = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(ExportFolder & "\vw_plan_vs_actual.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"week_start", type datetime}, {"orders", Int64.Type}, {"planned_qty", Int64.Type}, {"actual_qty", Int64.Type}}, "en-US")
+			in
+				Typed

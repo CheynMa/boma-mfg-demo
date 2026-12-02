@@ -1,0 +1,90 @@
+/// Machine stops from the MES (Gold table fact_downtime). Grain: one row per downtime event.
+table Downtime
+
+	/// Total minutes the machines stood still
+	measure 'Downtime Minutes' = SUM(Downtime[Duration Minutes])
+		formatString: #,##0
+		displayFolder: Downtime
+
+	/// Number of downtime events
+	measure 'Downtime Stops' = COUNTROWS(Downtime)
+		formatString: #,##0
+		displayFolder: Downtime
+
+	/// Average length of one stop in minutes
+	measure 'Avg Downtime Minutes' = DIVIDE([Downtime Minutes], [Downtime Stops])
+		formatString: #,##0.0
+		displayFolder: Downtime
+
+	/// Share of all downtime minutes in the selected period, regardless of machine, work center and reason
+	measure 'Downtime Share %' = ```
+			DIVIDE(
+				[Downtime Minutes],
+				CALCULATE([Downtime Minutes], REMOVEFILTERS(Downtime[Reason]), REMOVEFILTERS(Machine), REMOVEFILTERS('Work Center'))
+			)
+			```
+		formatString: 0.0%
+		displayFolder: Downtime
+
+	/// Placeholder: availability needs the planned production time per machine (shift calendar), which is not in Gold yet
+	measure 'Availability %' = BLANK()
+		formatString: 0.0%
+		displayFolder: Downtime
+
+	column 'Downtime ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: downtime_id
+
+	column 'Machine ID'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: machine_id
+
+	column 'Work Center ID'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: work_center_id
+
+	column 'Start Time'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: start_ts
+
+	column 'End Time'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: end_ts
+
+	/// MES reason code: onderhoud, storing, omstellen or grondstoftekort
+	column Reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reason
+
+	column 'Downtime Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: downtime_date
+
+	column 'Duration Minutes'
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		sourceColumn: duration_min
+
+	partition Downtime = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(ExportFolder & "\fact_downtime.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"downtime_id", type text}, {"machine_id", type text}, {"work_center_id", type text}, {"start_ts", type datetime}, {"end_ts", type datetime}, {"reason", type text}, {"downtime_date", type date}, {"duration_min", Int64.Type}}, "en-US")
+			in
+				Typed

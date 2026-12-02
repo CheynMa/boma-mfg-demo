@@ -1,0 +1,2 @@
+/// Folder with the CSV files from tools/export_powerbi.py (.local/powerbi in your clone of boma-mfg)
+expression ExportFolder = "C:\boma-mfg\.local\powerbi" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]

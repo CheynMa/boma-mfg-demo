@@ -1,0 +1,63 @@
+/// Calendar for 2026; weeks start on Monday like vw_plan_vs_actual
+table Date
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+	column 'Week Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Week Start
+
+	column 'Weekday Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Weekday Number
+
+	column Weekday
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday Number'
+
+	partition Date = m
+		mode: import
+		source =
+			let
+				Dates = List.Dates(#date(2026, 1, 1), 365, #duration(1, 0, 0, 0)),
+				Base = Table.FromList(Dates, Splitter.SplitByNothing(), type table [Date = date]),
+				WithYear = Table.AddColumn(Base, "Year", each Date.Year([Date]), Int64.Type),
+				WithMonthNumber = Table.AddColumn(WithYear, "Month Number", each Date.Month([Date]), Int64.Type),
+				WithMonth = Table.AddColumn(WithMonthNumber, "Month", each Date.ToText([Date], [Format = "MMMM", Culture = "en-US"]), type text),
+				WithWeekStart = Table.AddColumn(WithMonth, "Week Start", each Date.StartOfWeek([Date], Day.Monday), type date),
+				WithWeekdayNumber = Table.AddColumn(WithWeekStart, "Weekday Number", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				WithWeekday = Table.AddColumn(WithWeekdayNumber, "Weekday", each Date.ToText([Date], [Format = "dddd", Culture = "en-US"]), type text)
+			in
+				WithWeekday

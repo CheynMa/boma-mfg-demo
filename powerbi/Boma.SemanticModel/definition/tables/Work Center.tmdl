@@ -1,0 +1,22 @@
+/// The three work centers: cooking, slicing and packing (Silver table silver_work_center)
+table 'Work Center'
+
+	column 'Work Center ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: work_center_id
+
+	column 'Work Center'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: WorkCenterName
+
+	partition 'Work Center' = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(ExportFolder & "\silver_work_center.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"work_center_id", type text}, {"WorkCenterName", type text}}, "en-US")
+			in
+				Typed
