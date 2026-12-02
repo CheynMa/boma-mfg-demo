@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -m hooks.ruff_after_edit",
+        "powershell": "python -m hooks.ruff_after_edit",
+        "cwd": ".",
+        "env": { "PYTHONPATH": "tools" },
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

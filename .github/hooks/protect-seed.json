@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -m hooks.protect_seed",
+        "powershell": "python -m hooks.protect_seed",
+        "cwd": ".",
+        "env": { "PYTHONPATH": "tools" },
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
