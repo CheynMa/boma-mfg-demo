@@ -11,7 +11,7 @@ One row per product. Key: `product_id`.
 | Column | Type | Description |
 | --- | --- | --- |
 | product_id | string | ERP product id |
-| product_code | string | Product code, upper case |
+| product_code | string | Product code, trimmed and upper case |
 | product_name | string | Product name |
 | family | string | Product family |
 
@@ -41,7 +41,7 @@ One row per ERP production order. Key: `order_number`.
 | Column | Type | Description |
 | --- | --- | --- |
 | order_number | string | ERP order number, e.g. `PO-1042` |
-| order_key | string | Normalised order number, used to join MES events |
+| order_key | string | Normalised order number (`boma_mfg.keys.order_key`), used to join MES events |
 | product_code | string | Product code |
 | planned_qty | integer | Planned quantity |
 | planned_start | timestamp | Planned start |
@@ -55,9 +55,27 @@ One row per MES production event that links to an ERP order. Key: `event_id`.
 | Column | Type | Description |
 | --- | --- | --- |
 | event_id | string | MES event id |
-| order_number | string | Order number as sent by the MES |
+| mes_key | string | Normalised MES order number (`boma_mfg.keys.order_key`); joins to `silver_production_order.order_key` |
 | machine_id | string | Machine that produced |
-| event_timestamp | timestamp | Time of the event |
-| quantity_good | long | Good units produced |
+| event_ts | timestamp | Time of the event |
+| qty_good | long | Good units produced |
 | qty_scrap | long | Scrapped units |
 | operator | string | Operator name |
+
+## silver_dq_exception
+
+One row per record that failed a data quality rule from `config/dq_rules.yml`. Key: `rule_id`, `source_table`, `record_key`.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| rule_id | integer | Rule id from `config/dq_rules.yml` |
+| category | string | `unknown_product` or `orphan_event` |
+| source_table | string | Bronze table of the failing record |
+| record_key | string | Key of the failing record in that table |
+| detail | string | Short reason |
+
+## Known deviations
+
+| Table | Contract | Current code | Status |
+| --- | --- | --- | --- |
+| silver_work_center | `work_center_name` | `WorkCenterName` | The contract name follows the snake_case convention. The notebook `nb_silver_master_data` must be fixed; until then consumers see `WorkCenterName`. |
