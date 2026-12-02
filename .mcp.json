@@ -21,6 +21,12 @@
       "type": "http",
       "url": "https://learn.microsoft.com/api/mcp",
       "tools": ["*"]
+    },
+    "boma-quality": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["tools/boma_quality_mcp.py"],
+      "tools": ["*"]
     }
   }
 }

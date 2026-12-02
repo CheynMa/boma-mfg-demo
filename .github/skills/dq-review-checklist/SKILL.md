@@ -13,7 +13,7 @@ Read `config/dq_rules.yml`, `docs/data-contract-silver.md` and the related code 
 - Every applicable rule from `config/dq_rules.yml` is implemented; invalid rows go to `silver_dq_exception` with the correct rule id and are never dropped silently.
 - Timestamps are converted to UTC with `to_utc`.
 - Every Silver table and column in the code matches `docs/data-contract-silver.md` (name, type, key).
-- For a Silver table that exists locally, compare its real columns with the contract via `fabric-sim` (`onelake_get-table` on `lh_silver` in `boma-mfg-dev`).
+- For a Silver table that exists locally, compare it with the contract with the `boma-quality` tool `contract_diff`; look up a rule with `dq_rules`.
 - Tests cover valid rows, each exception rule and a rerun.
 
 ## Report

@@ -1,7 +1,7 @@
 ---
 name: dq-reviewer
 description: Review a data pipeline change against the data quality rules and the Silver data contract, without editing files. Use for a second opinion before a commit or a pull request.
-tools: ['read', 'search', 'fabric-sim/*']
+tools: ['read', 'search', 'fabric-sim/*', 'boma-quality/*']
 skills: ['dq-review-checklist']
 reasoning-effort: high
 ---
