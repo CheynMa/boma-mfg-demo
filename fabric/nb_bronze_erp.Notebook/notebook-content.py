@@ -23,7 +23,7 @@ run_id = notebookutils.runtime.context.get("currentRunId", "manual")
 
 # CELL ********************
 
-for entity in ["product", "work_center", "machine", "production_order"]:
+for entity in ["product", "work_center", "machine", "production_order", "inventory_movement"]:
     source_file = f"erp_{entity}.csv"
     df = spark.read.option("header", True).option("inferSchema", True).csv(landing_path(source_file))
     write_bronze(df, f"erp_{entity}", run_id, "erp", source_file)

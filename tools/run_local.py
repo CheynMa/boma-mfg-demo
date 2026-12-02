@@ -12,6 +12,7 @@ NOTEBOOKS = [
     "nb_bronze_mes",
     "nb_silver_master_data",
     "nb_silver_production",
+    "nb_silver_inventory",
 ]
 
 

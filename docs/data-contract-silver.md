@@ -62,6 +62,18 @@ One row per MES production event that links to an ERP order. Key: `event_id`.
 | qty_scrap | long | Scrapped units |
 | operator | string | Operator name |
 
+## silver_inventory_movement
+
+One row per ERP inventory movement with a known product. Key: `movement_id`.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| movement_id | string | ERP movement id |
+| product_code | string | Product code, trimmed and upper case (`boma_mfg.keys.product_code_key`) |
+| movement_type | string | `receipt`, `issue` or `adjustment` |
+| qty | integer | Moved quantity, always positive |
+| movement_ts | timestamp | Time of the movement |
+
 ## silver_dq_exception
 
 One row per record that failed a data quality rule from `config/dq_rules.yml`. Key: `rule_id`, `source_table`, `record_key`.
@@ -70,7 +82,7 @@ One row per record that failed a data quality rule from `config/dq_rules.yml`. K
 | --- | --- | --- |
 | rule_id | integer | Rule id from `config/dq_rules.yml` |
 | category | string | `unknown_product` or `orphan_event` |
-| source_table | string | Bronze table of the failing record |
+| source_table | string | Bronze table of the failing record, e.g. `aps_planned_order`, `mes_production_event` or `erp_inventory_movement` |
 | record_key | string | Key of the failing record in that table |
 | detail | string | Short reason |
 
