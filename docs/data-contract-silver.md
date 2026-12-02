@@ -74,6 +74,18 @@ One row per ERP inventory movement with a known product. Key: `movement_id`.
 | qty | integer | Moved quantity, always positive |
 | movement_ts | timestamp | Time of the movement |
 
+## silver_downtime
+
+One row per MES machine stop with a known machine and a valid interval. Key: `downtime_id`.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| downtime_id | string | MES downtime id |
+| machine_id | string | Machine that stopped; joins to `silver_machine.machine_id` |
+| start_ts | timestamp | Start of the stop |
+| end_ts | timestamp | End of the stop, never before `start_ts` |
+| reason | string | Reason as entered in the MES, e.g. `onderhoud` or `storing` |
+
 ## silver_dq_exception
 
 One row per record that failed a data quality rule from `config/dq_rules.yml`. Key: `rule_id`, `source_table`, `record_key`.
@@ -81,8 +93,8 @@ One row per record that failed a data quality rule from `config/dq_rules.yml`. K
 | Column | Type | Description |
 | --- | --- | --- |
 | rule_id | integer | Rule id from `config/dq_rules.yml` |
-| category | string | `unknown_product` or `orphan_event` |
-| source_table | string | Bronze table of the failing record, e.g. `aps_planned_order`, `mes_production_event` or `erp_inventory_movement` |
+| category | string | `unknown_product`, `orphan_event`, `unknown_machine` or `invalid_interval` |
+| source_table | string | Bronze table of the failing record, e.g. `aps_planned_order`, `mes_production_event`, `erp_inventory_movement` or `mes_downtime_event` |
 | record_key | string | Key of the failing record in that table |
 | detail | string | Short reason |
 
