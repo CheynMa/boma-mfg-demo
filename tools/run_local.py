@@ -13,6 +13,7 @@ NOTEBOOKS = [
     "nb_silver_master_data",
     "nb_silver_production",
     "nb_silver_inventory",
+    "nb_silver_downtime",
 ]
 
 
