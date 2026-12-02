@@ -4,7 +4,7 @@ WITH actual AS (
     SELECT
         mes_key,
         SUM(qty_good) AS actual_qty
-    FROM lh_silver.dbo.silver_production_event
+    from lh_silver.dbo.silver_production_event
     GROUP BY mes_key
 )
 
