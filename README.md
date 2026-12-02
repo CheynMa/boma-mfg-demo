@@ -16,7 +16,7 @@ The platform runs on Microsoft Fabric and follows the medallion pattern:
 | --- | --- | --- |
 | Bronze | `lh_bronze` (lakehouse) | Source data as delivered, append only |
 | Silver | `lh_silver` (lakehouse) | Cleaned and harmonised entities, data quality exceptions in `silver_dq_exception` |
-| Gold | `wh_gold` (warehouse) | T-SQL view `vw_plan_vs_actual` on top of `lh_silver` |
+| Gold | `wh_gold` (warehouse) | T-SQL views `vw_plan_vs_actual` and `fact_downtime` on top of `lh_silver` |
 
 Locally there is no warehouse: the runner builds a Spark SQL copy of the Gold view from `tools/local_gold/`.
 
@@ -50,10 +50,12 @@ flowchart LR
         silver_machine
         silver_production_order
         silver_production_event
+        silver_downtime
         silver_dq_exception
     end
     subgraph Gold
         vw_plan_vs_actual
+        fact_downtime
     end
     erp_csv --> erp_product & erp_work_center & erp_machine & erp_production_order
     aps_json --> aps_planned_order
@@ -69,9 +71,13 @@ flowchart LR
     silver_production_order --> silver_production_event
     silver_production_order --> vw_plan_vs_actual
     silver_production_event --> vw_plan_vs_actual
+    mes_downtime_event --> silver_downtime
+    mes_downtime_event --> silver_dq_exception
+    silver_machine --> silver_downtime
+    silver_downtime --> fact_downtime
 ```
 
-`mes_downtime_event` is loaded into Bronze but not used in Silver yet. Planned orders from the APS only feed `silver_dq_exception`, for product codes that are not in the product master.
+Planned orders from the APS only feed `silver_dq_exception`, for product codes that are not in the product master.
 
 ## Repository
 
