@@ -16,6 +16,11 @@
       "command": "fabmcp",
       "args": ["server", "start", "--mode", "all", "--namespace", "docs", "--read-only"],
       "tools": ["*"]
+    },
+    "microsoftLearn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "tools": ["*"]
     }
   }
 }

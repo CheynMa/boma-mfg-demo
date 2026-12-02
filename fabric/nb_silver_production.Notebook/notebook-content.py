@@ -14,12 +14,9 @@ from pyspark.sql import functions as F
 
 from boma_mfg.dq import dedupe_events, split_orphan_events, split_unknown_products
 from boma_mfg.io import read_bronze, read_silver, to_utc, write_silver
+from boma_mfg.keys import order_key, product_code_key
 
 run_id = notebookutils.runtime.context.get("currentRunId", "manual")
-
-
-def order_key(column):
-    return F.regexp_replace(F.upper(F.trim(column)), r"^(PO-)?0*(?=\d)", "")
 
 # METADATA ********************
 
@@ -48,7 +45,7 @@ write_silver(spark, orders, "silver_production_order", ["order_number"], run_id)
 
 # CELL ********************
 
-aps = read_bronze(spark, "aps_planned_order").withColumn("product_code", F.upper(F.col("product_code")))
+aps = read_bronze(spark, "aps_planned_order").withColumn("product_code", product_code_key("product_code"))
 latest = aps.groupBy("order_number").agg(F.max("plan_run_ts").alias("plan_run_ts"))
 frozen = aps.join(latest, ["order_number", "plan_run_ts"])
 _, unknown_products = split_unknown_products(frozen, read_silver(spark, "silver_product"))

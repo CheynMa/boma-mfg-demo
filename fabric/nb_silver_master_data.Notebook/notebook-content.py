@@ -10,9 +10,8 @@
 
 # CELL ********************
 
-from pyspark.sql import functions as F
-
 from boma_mfg.io import read_bronze, table_path, write_silver
+from boma_mfg.keys import product_code_key
 
 run_id = notebookutils.runtime.context.get("currentRunId", "manual")
 
@@ -26,7 +25,7 @@ run_id = notebookutils.runtime.context.get("currentRunId", "manual")
 # CELL ********************
 
 products = spark.read.format("delta").load(table_path("bronze", "erp_product"))
-products = products.withColumn("product_code", F.upper(F.col("product_code")))
+products = products.withColumn("product_code", product_code_key("product_code"))
 products.write.format("delta").mode("overwrite").save(table_path("silver", "silver_product"))
 
 # METADATA ********************
