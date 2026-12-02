@@ -17,6 +17,10 @@ from boma_mfg.io import read_bronze, read_silver, to_utc, write_silver
 
 run_id = notebookutils.runtime.context.get("currentRunId", "manual")
 
+
+def order_key(column):
+    return F.regexp_replace(F.upper(F.trim(column)), r"^(PO-)?0*(?=\d)", "")
+
 # METADATA ********************
 
 # META {
@@ -28,7 +32,7 @@ run_id = notebookutils.runtime.context.get("currentRunId", "manual")
 
 orders = (
     read_bronze(spark, "erp_production_order")
-    .withColumn("order_key", F.regexp_replace("order_number", "^PO-", ""))
+    .withColumn("order_key", order_key("order_number"))
     .withColumn("planned_start", to_utc("planned_start"))
     .withColumn("planned_end", to_utc("planned_end"))
     .select("order_number", "order_key", "product_code", "planned_qty", "planned_start", "planned_end", "status")
@@ -60,7 +64,7 @@ _, unknown_products = split_unknown_products(frozen, read_silver(spark, "silver_
 
 events = (
     read_bronze(spark, "mes_production_event")
-    .withColumn("mes_key", F.upper(F.trim("order_number")))
+    .withColumn("mes_key", order_key("order_number"))
     .withColumn("event_ts", to_utc(F.col("event_ts").cast("timestamp")))
 )
 events, duplicate_count = dedupe_events(events)

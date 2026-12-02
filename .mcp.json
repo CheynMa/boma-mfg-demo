@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/x/issues/readonly",
+      "tools": ["*"]
+    },
+    "fabric-sim": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["tools/fabric_sim_mcp.py"],
+      "tools": ["*"]
+    },
+    "fabric-docs": {
+      "type": "stdio",
+      "command": "fabmcp",
+      "args": ["server", "start", "--mode", "all", "--namespace", "docs", "--read-only"],
+      "tools": ["*"]
+    }
+  }
+}

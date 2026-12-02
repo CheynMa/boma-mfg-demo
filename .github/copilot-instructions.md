@@ -11,3 +11,4 @@ Microsoft Fabric medallion project: Bronze and Silver lakehouses with PySpark no
 ## Working
 - Reusable logic lives in `src/boma_mfg`, with pytest tests in `tests/` using the `spark` fixture.
 - Run `make check` and `make run-local` before calling a change done.
+- Fix data issues where they arise (Bronze or Silver), never by patching a Gold view.
